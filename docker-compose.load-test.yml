@@ -1,0 +1,18 @@
+# docker-compose.load-test.yml — Stretch Goal: Load generation
+# Simulates traffic to the Application Gateway to trigger autoscaling.
+#
+# Usage (replace with your real App Gateway URL):
+#   TARGET_URL=https://<APP_GATEWAY_IP> docker compose -f docker-compose.load-test.yml up --scale loadgen=5
+#
+# Always include the protocol (https:// or http://) in TARGET_URL.
+
+services:
+  loadgen:
+    image: grafana/k6:latest
+    environment:
+      # Provide the full URL including protocol, e.g.:
+      #   TARGET_URL=https://1.2.3.4 docker compose -f docker-compose.load-test.yml up --scale loadgen=5
+      TARGET_URL: ${TARGET_URL:-http://localhost:3000}
+    volumes:
+      - ./load-test/k6-script.js:/scripts/k6-script.js:ro
+    command: run /scripts/k6-script.js
